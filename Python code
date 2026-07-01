@@ -1,0 +1,937 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "32d20a3e-67f1-4a7e-9233-dab5e9fc5cc3",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Librerie importate correttamente!\n"
+     ]
+    }
+   ],
+   "source": [
+    "import pandas as pd\n",
+    "import numpy as np\n",
+    "import statsmodels.formula.api as smf\n",
+    "from scipy import stats\n",
+    "import matplotlib.pyplot as plt\n",
+    "import warnings\n",
+    "warnings.filterwarnings('ignore')\n",
+    "\n",
+    "print(\"Librerie importate correttamente!\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "f0228fe4-6685-4158-a8ba-ad384be75ebd",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "/Users/laura/Desktop/database tesi greenium\n",
+      "\n",
+      "['Untitled.ipynb', '.ipynb_checkpoints', 'DATABASE FINALE LAURA.xlsx']\n"
+     ]
+    }
+   ],
+   "source": [
+    "import os\n",
+    "print(os.getcwd())          # mostra in quale cartella sei\n",
+    "print()\n",
+    "print(os.listdir('.'))      # mostra tutti i file in quella cartella"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "ba68a69c-bb07-4ca7-90ae-3b0c2b62c31e",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Righe totali: 2385\n",
+      "Colonne totali: 36\n"
+     ]
+    }
+   ],
+   "source": [
+    "df = pd.read_excel('DATABASE FINALE LAURA.xlsx', sheet_name='CLEAN FINALE')\n",
+    "\n",
+    "print(f'Righe totali: {len(df)}')\n",
+    "print(f'Colonne totali: {len(df.columns)}')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "ce250a77-8afa-41cf-8096-22226227ea3e",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>Green bond indentificator</th>\n",
+       "      <th>ISIN</th>\n",
+       "      <th>Issue Date</th>\n",
+       "      <th>Issuer Name</th>\n",
+       "      <th>Sector FE</th>\n",
+       "      <th>Amt Issued</th>\n",
+       "      <th>Coupon Type</th>\n",
+       "      <th>ICMA Principles Aligned</th>\n",
+       "      <th>Issue Price</th>\n",
+       "      <th>Coupon</th>\n",
+       "      <th>...</th>\n",
+       "      <th>ISSUER Rating                       S&amp;P/ Moody's/Fitch</th>\n",
+       "      <th>Sustainalytics BV</th>\n",
+       "      <th>BBG Composite</th>\n",
+       "      <th>MSCI ESG score</th>\n",
+       "      <th>Maturity date</th>\n",
+       "      <th>Maturity years</th>\n",
+       "      <th>SPREAD MAIN</th>\n",
+       "      <th>eurozona</th>\n",
+       "      <th>High Rate</th>\n",
+       "      <th>anno</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>0</td>\n",
+       "      <td>XS2922654418</td>\n",
+       "      <td>31/10/2024</td>\n",
+       "      <td>Webuild SpA</td>\n",
+       "      <td>Industrials</td>\n",
+       "      <td>500000000</td>\n",
+       "      <td>FIXED</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>100.000</td>\n",
+       "      <td>4.875</td>\n",
+       "      <td>...</td>\n",
+       "      <td>BB+ /  / BB+</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>BB+</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>30/04/2030</td>\n",
+       "      <td>5.5</td>\n",
+       "      <td>277.8</td>\n",
+       "      <td>1</td>\n",
+       "      <td>1</td>\n",
+       "      <td>2024</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>1</td>\n",
+       "      <td>XS1901055472</td>\n",
+       "      <td>31/10/2018</td>\n",
+       "      <td>EnBW International Finance BV</td>\n",
+       "      <td>Utilities</td>\n",
+       "      <td>500000000</td>\n",
+       "      <td>FIXED</td>\n",
+       "      <td>Y</td>\n",
+       "      <td>99.534</td>\n",
+       "      <td>1.875</td>\n",
+       "      <td>...</td>\n",
+       "      <td>/ Baa1 /</td>\n",
+       "      <td>Y</td>\n",
+       "      <td>BBB+</td>\n",
+       "      <td>5.02</td>\n",
+       "      <td>31/10/2033</td>\n",
+       "      <td>15.0</td>\n",
+       "      <td>60.0</td>\n",
+       "      <td>1</td>\n",
+       "      <td>0</td>\n",
+       "      <td>2018</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>2</th>\n",
+       "      <td>0</td>\n",
+       "      <td>XS1709374497</td>\n",
+       "      <td>31/10/2017</td>\n",
+       "      <td>Italgas Reti SpA</td>\n",
+       "      <td>Utilities</td>\n",
+       "      <td>730000000</td>\n",
+       "      <td>FIXED</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>100.000</td>\n",
+       "      <td>1.608</td>\n",
+       "      <td>...</td>\n",
+       "      <td>BBB+ / Baa2 /</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>BBB</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>31/10/2027</td>\n",
+       "      <td>10.0</td>\n",
+       "      <td>70.0</td>\n",
+       "      <td>1</td>\n",
+       "      <td>0</td>\n",
+       "      <td>2017</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>3</th>\n",
+       "      <td>0</td>\n",
+       "      <td>BE6297868463</td>\n",
+       "      <td>31/08/2017</td>\n",
+       "      <td>Cofinimmo SA</td>\n",
+       "      <td>Real Estate</td>\n",
+       "      <td>10000000</td>\n",
+       "      <td>FLOATING</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>100.000</td>\n",
+       "      <td>3.731</td>\n",
+       "      <td>...</td>\n",
+       "      <td>BBB+ /  /</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>31/08/2027</td>\n",
+       "      <td>10.0</td>\n",
+       "      <td>150.0</td>\n",
+       "      <td>1</td>\n",
+       "      <td>0</td>\n",
+       "      <td>2017</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>4</th>\n",
+       "      <td>0</td>\n",
+       "      <td>XS2656464844</td>\n",
+       "      <td>31/07/2023</td>\n",
+       "      <td>Energia Group Roi Financeco DAC</td>\n",
+       "      <td>Utilities</td>\n",
+       "      <td>600000000</td>\n",
+       "      <td>FIXED</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>100.000</td>\n",
+       "      <td>6.875</td>\n",
+       "      <td>...</td>\n",
+       "      <td>/ Ba2 /</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>BB</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>31/07/2028</td>\n",
+       "      <td>5.0</td>\n",
+       "      <td>432.0</td>\n",
+       "      <td>1</td>\n",
+       "      <td>1</td>\n",
+       "      <td>2023</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "<p>5 rows × 36 columns</p>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "   Green bond indentificator          ISIN  Issue Date  \\\n",
+       "0                          0  XS2922654418  31/10/2024   \n",
+       "1                          1  XS1901055472  31/10/2018   \n",
+       "2                          0  XS1709374497  31/10/2017   \n",
+       "3                          0  BE6297868463  31/08/2017   \n",
+       "4                          0  XS2656464844  31/07/2023   \n",
+       "\n",
+       "                       Issuer Name    Sector FE  Amt Issued Coupon Type  \\\n",
+       "0                      Webuild SpA  Industrials   500000000       FIXED   \n",
+       "1    EnBW International Finance BV    Utilities   500000000       FIXED   \n",
+       "2                 Italgas Reti SpA    Utilities   730000000       FIXED   \n",
+       "3                     Cofinimmo SA  Real Estate    10000000    FLOATING   \n",
+       "4  Energia Group Roi Financeco DAC    Utilities   600000000       FIXED   \n",
+       "\n",
+       "  ICMA Principles Aligned  Issue Price  Coupon  ...  \\\n",
+       "0                     NaN      100.000   4.875  ...   \n",
+       "1                       Y       99.534   1.875  ...   \n",
+       "2                     NaN      100.000   1.608  ...   \n",
+       "3                     NaN      100.000   3.731  ...   \n",
+       "4                     NaN      100.000   6.875  ...   \n",
+       "\n",
+       "   ISSUER Rating                       S&P/ Moody's/Fitch Sustainalytics BV  \\\n",
+       "0                                       BB+ /  / BB+                    NaN   \n",
+       "1                                          / Baa1 /                       Y   \n",
+       "2                                     BBB+ / Baa2 /                     NaN   \n",
+       "3                                         BBB+ /  /                     NaN   \n",
+       "4                                           / Ba2 /                     NaN   \n",
+       "\n",
+       "  BBG Composite MSCI ESG score  Maturity date  Maturity years SPREAD MAIN  \\\n",
+       "0           BB+            NaN     30/04/2030             5.5       277.8   \n",
+       "1          BBB+           5.02     31/10/2033            15.0        60.0   \n",
+       "2           BBB            NaN     31/10/2027            10.0        70.0   \n",
+       "3           NaN            NaN     31/08/2027            10.0       150.0   \n",
+       "4            BB            NaN     31/07/2028             5.0       432.0   \n",
+       "\n",
+       "  eurozona  High Rate  anno  \n",
+       "0        1          1  2024  \n",
+       "1        1          0  2018  \n",
+       "2        1          0  2017  \n",
+       "3        1          0  2017  \n",
+       "4        1          1  2023  \n",
+       "\n",
+       "[5 rows x 36 columns]"
+      ]
+     },
+     "execution_count": 7,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "df.head()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "0ad64bbd-459d-4e00-a7e6-61a3b4f607fd",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "=== GREEN BOND INDICATOR ===\n",
+      "Green bond indentificator\n",
+      "0    1781\n",
+      "1     604\n",
+      "Name: count, dtype: int64\n",
+      "\n",
+      "=== EUROZONA ===\n",
+      "eurozona\n",
+      "1    1578\n",
+      "0     807\n",
+      "Name: count, dtype: int64\n",
+      "\n",
+      "=== KEEP BASELINE PAYMENT RANK ===\n",
+      "Keep_Baseline_PaymentRank\n",
+      "1    2151\n",
+      "0     234\n",
+      "Name: count, dtype: int64\n",
+      "\n",
+      "=== HIGH RATE ===\n",
+      "High Rate\n",
+      "0    1521\n",
+      "1     864\n",
+      "Name: count, dtype: int64\n"
+     ]
+    }
+   ],
+   "source": [
+    "print('=== GREEN BOND INDICATOR ===')\n",
+    "print(df['Green bond indentificator'].value_counts(dropna=False))\n",
+    "\n",
+    "print()\n",
+    "print('=== EUROZONA ===')\n",
+    "print(df['eurozona'].value_counts(dropna=False))\n",
+    "\n",
+    "print()\n",
+    "print('=== KEEP BASELINE PAYMENT RANK ===')\n",
+    "print(df['Keep_Baseline_PaymentRank'].value_counts(dropna=False))\n",
+    "\n",
+    "print()\n",
+    "print('=== HIGH RATE ===')\n",
+    "print(df['High Rate'].value_counts(dropna=False))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "23331834-3a8f-4fc2-b0e4-13bb241c67f3",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Valori mancanti in SPREAD MAIN: 1\n",
+      "\n",
+      "count    2384.00\n",
+      "mean      153.65\n",
+      "std       136.97\n",
+      "min        -0.03\n",
+      "25%        70.00\n",
+      "50%       110.00\n",
+      "75%       180.00\n",
+      "max       983.00\n",
+      "Name: SPREAD MAIN, dtype: float64\n",
+      "\n",
+      "Spread negativi: 1\n",
+      "Spread > 500 bps: 95\n"
+     ]
+    }
+   ],
+   "source": [
+    "print('Valori mancanti in SPREAD MAIN:', df['SPREAD MAIN'].isna().sum())\n",
+    "print()\n",
+    "print(df['SPREAD MAIN'].describe().round(2))\n",
+    "print()\n",
+    "print('Spread negativi:', (df['SPREAD MAIN'] < 0).sum())\n",
+    "print('Spread > 500 bps:', (df['SPREAD MAIN'] > 500).sum())"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "id": "f789843d-bb02-44e2-acb0-80ab30214217",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Mismatch trovati: 0\n"
+     ]
+    }
+   ],
+   "source": [
+    "df['Issue Date'] = pd.to_datetime(df['Issue Date'], dayfirst=True, errors='coerce')\n",
+    "df['HR_check'] = (df['Issue Date'] >= '2022-07-01').astype(int)\n",
+    "\n",
+    "mismatch = (df['HR_check'] != df['High Rate']).sum()\n",
+    "print(f'Mismatch trovati: {mismatch}')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "6d2d4331-ff99-4c2d-a456-c631ff003691",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Bond totali nel baseline: 1441\n",
+      "Green bond: 439\n",
+      "Convenzionali: 1002\n",
+      "Low-rate (High Rate=0): 941\n",
+      "High-rate (High Rate=1): 500\n"
+     ]
+    }
+   ],
+   "source": [
+    "df['Baseline_Sample'] = (\n",
+    "    (df['eurozona'] == 1) &\n",
+    "    (df['Keep_Baseline_PaymentRank'] == 1) &\n",
+    "    (df['SPREAD MAIN'].notna())\n",
+    ").astype(int)\n",
+    "\n",
+    "bs = df[df['Baseline_Sample'] == 1].copy()\n",
+    "\n",
+    "print(f'Bond totali nel baseline: {len(bs)}')\n",
+    "print(f\"Green bond: {bs['Green bond indentificator'].sum()}\")\n",
+    "print(f\"Convenzionali: {(bs['Green bond indentificator']==0).sum()}\")\n",
+    "print(f\"Low-rate (High Rate=0): {(bs['High Rate']==0).sum()}\")\n",
+    "print(f\"High-rate (High Rate=1): {(bs['High Rate']==1).sum()}\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "id": "e351b8ff-5ecc-4b0a-9db1-9c33e42b0b4a",
+   "metadata": {
+    "scrolled": true
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Variabili create correttamente.\n",
+      "\n",
+      "Valori mancanti nelle variabili chiave:\n",
+      "SPREAD_MAIN       0\n",
+      "Green             0\n",
+      "HighRate          0\n",
+      "GreenxHR          0\n",
+      "Maturity_years    0\n",
+      "LogAmount         0\n",
+      "Callable_dummy    0\n",
+      "Year              0\n",
+      "Sector_FE         0\n",
+      "dtype: int64\n"
+     ]
+    }
+   ],
+   "source": [
+    "bs['LogAmount']      = np.log(bs['Amt Issued'])\n",
+    "bs['Callable_dummy'] = (bs['Mty Type'].str.upper() == 'CALLABLE').astype(int)\n",
+    "bs['Green']          = bs['Green bond indentificator']\n",
+    "bs['HighRate']       = bs['High Rate']\n",
+    "bs['GreenxHR']       = bs['Green'] * bs['HighRate']\n",
+    "bs['SPREAD_MAIN']    = bs['SPREAD MAIN']\n",
+    "bs['Maturity_years'] = bs['Maturity years']\n",
+    "bs['Sector_FE']      = bs['Sector FE']\n",
+    "bs['Year']           = bs['Issue Date'].dt.year.astype(str)\n",
+    "\n",
+    "print('Variabili create correttamente.')\n",
+    "print()\n",
+    "print('Valori mancanti nelle variabili chiave:')\n",
+    "vars_check = ['SPREAD_MAIN','Green','HighRate','GreenxHR',\n",
+    "              'Maturity_years','LogAmount','Callable_dummy','Year','Sector_FE']\n",
+    "print(bs[vars_check].isnull().sum())"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "id": "c67cb216-e3f4-48da-8509-45eb3d5f3d2d",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "=== SPREAD GREEN VS CONVENZIONALE ===\n",
+      "                  N   Media  Mediana    Std\n",
+      "Convenzionale  1002  127.39    102.0  91.78\n",
+      "Green bond      439  120.03    105.0  76.32\n",
+      "\n",
+      "Greenium grezzo = -7.37 bps\n"
+     ]
+    }
+   ],
+   "source": [
+    "tabella_B = bs.groupby('Green bond indentificator')['SPREAD_MAIN'].agg(\n",
+    "    N='count',\n",
+    "    Media='mean',\n",
+    "    Mediana='median',\n",
+    "    Std='std'\n",
+    ").round(2)\n",
+    "\n",
+    "tabella_B.index = ['Convenzionale', 'Green bond']\n",
+    "print('=== SPREAD GREEN VS CONVENZIONALE ===')\n",
+    "print(tabella_B)\n",
+    "print()\n",
+    "\n",
+    "media_green = bs[bs['Green']==1]['SPREAD_MAIN'].mean()\n",
+    "media_conv  = bs[bs['Green']==0]['SPREAD_MAIN'].mean()\n",
+    "print(f'Greenium grezzo = {media_green - media_conv:.2f} bps')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "id": "410b4465-bd36-4bdf-a711-19c237fab540",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "t-statistic : -1.473\n",
+      "p-value     : 0.1410\n",
+      "\n",
+      "RISULTATO: differenza NON significativa al 5%\n",
+      "Il greenium grezzo non è distinguibile da zero senza controlli\n"
+     ]
+    }
+   ],
+   "source": [
+    "from scipy import stats\n",
+    "\n",
+    "spread_green = bs[bs['Green']==1]['SPREAD_MAIN']\n",
+    "spread_conv  = bs[bs['Green']==0]['SPREAD_MAIN']\n",
+    "\n",
+    "t_stat, p_value = stats.ttest_ind(spread_green, spread_conv)\n",
+    "\n",
+    "print(f't-statistic : {t_stat:.3f}')\n",
+    "print(f'p-value     : {p_value:.4f}')\n",
+    "print()\n",
+    "if p_value < 0.05:\n",
+    "    print('RISULTATO: differenza SIGNIFICATIVA al 5%')\n",
+    "else:\n",
+    "    print('RISULTATO: differenza NON significativa al 5%')\n",
+    "    print('Il greenium grezzo non è distinguibile da zero senza controlli')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "id": "3cdec84d-6f63-458f-81df-fa3f23b523b3",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "=== GREENIUM PER REGIME ===\n",
+      "Regime                     N Conv  Spread Conv  N Green  Spread Green   Greenium\n",
+      "--------------------------------------------------------------------------------\n",
+      "Low-rate (ante lug.2022)      716       128.34      225        106.52     -21.81\n",
+      "High-rate (da lug.2022)       286       125.03      214        134.22      +9.20\n"
+     ]
+    }
+   ],
+   "source": [
+    "print('=== GREENIUM PER REGIME ===')\n",
+    "print(f\"{'Regime':<25} {'N Conv':>7} {'Spread Conv':>12} {'N Green':>8} {'Spread Green':>13} {'Greenium':>10}\")\n",
+    "print('-' * 80)\n",
+    "\n",
+    "for hr, label in [(0, 'Low-rate (ante lug.2022)'), (1, 'High-rate (da lug.2022)')]:\n",
+    "    sub = bs[bs['HighRate'] == hr]\n",
+    "    \n",
+    "    n_conv   = (sub['Green']==0).sum()\n",
+    "    n_green  = (sub['Green']==1).sum()\n",
+    "    sp_conv  = sub[sub['Green']==0]['SPREAD_MAIN'].mean()\n",
+    "    sp_green = sub[sub['Green']==1]['SPREAD_MAIN'].mean()\n",
+    "    greenium = sp_green - sp_conv\n",
+    "    \n",
+    "    print(f'{label:<25} {n_conv:>7} {sp_conv:>12.2f} {n_green:>8} {sp_green:>13.2f} {greenium:>+10.2f}')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "id": "ed67cdc0-7d36-4157-917b-95b9c20ccda6",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "=== MODELLO 1 (H1) ===\n",
+      "Variabile                 Coeff    Std Err    p-value    Sig\n",
+      "----------------------------------------------------------\n",
+      "Green                    -2.243      6.272     0.7206       \n",
+      "Maturity_years           -0.829      0.816     0.3094       \n",
+      "LogAmount               -22.876      5.727     0.0001    ***\n",
+      "Callable_dummy           44.703      9.484     0.0000    ***\n",
+      "\n",
+      "N = 1441   R² = 0.1654\n"
+     ]
+    }
+   ],
+   "source": [
+    "modello1 = smf.ols(\n",
+    "    formula='SPREAD_MAIN ~ Green + Maturity_years + LogAmount + '\n",
+    "            'Callable_dummy + C(Year) + C(Sector_FE)',\n",
+    "    data=bs\n",
+    ").fit(\n",
+    "    cov_type='cluster',\n",
+    "    cov_kwds={'groups': bs['Issuer Name']}\n",
+    ")\n",
+    "\n",
+    "# Stampa solo i coefficienti principali (non tutti i fixed effects)\n",
+    "vars_m1 = ['Green', 'Maturity_years', 'LogAmount', 'Callable_dummy']\n",
+    "\n",
+    "print('=== MODELLO 1 (H1) ===')\n",
+    "print(f\"{'Variabile':<20} {'Coeff':>10} {'Std Err':>10} {'p-value':>10} {'Sig':>6}\")\n",
+    "print('-' * 58)\n",
+    "\n",
+    "for var in vars_m1:\n",
+    "    c = modello1.params[var]\n",
+    "    se = modello1.bse[var]\n",
+    "    p = modello1.pvalues[var]\n",
+    "    stars = '***' if p<0.01 else '**' if p<0.05 else '*' if p<0.10 else ''\n",
+    "    print(f'{var:<20} {c:>10.3f} {se:>10.3f} {p:>10.4f} {stars:>6}')\n",
+    "\n",
+    "print()\n",
+    "print(f'N = {int(modello1.nobs)}   R² = {modello1.rsquared:.4f}')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 17,
+   "id": "53e1660b-6d8a-4ff1-8796-7953c9a246a0",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "=== MODELLO 2 (H2) ===\n",
+      "Variabile                      Coeff    Std Err    p-value    Sig\n",
+      "---------------------------------------------------------------\n",
+      "Green                        -16.333      7.915     0.0391     **\n",
+      "HighRate                      25.387     13.727     0.0644      *\n",
+      "GreenxHR                      34.829     10.311     0.0007    ***\n",
+      "Maturity_years                -0.900      0.794     0.2567       \n",
+      "LogAmount                    -22.974      5.676     0.0001    ***\n",
+      "Callable_dummy                44.597      9.515     0.0000    ***\n",
+      "\n",
+      "β₁ (greenium low-rate)     = -16.333 bps\n",
+      "β₃ (variazione di regime)  = +34.829 bps\n",
+      "β₁ + β₃ (greenium high-rate) = +18.496 bps\n",
+      "\n",
+      "N = 1441   R² = 0.1776\n"
+     ]
+    }
+   ],
+   "source": [
+    "modello2 = smf.ols(\n",
+    "    formula='SPREAD_MAIN ~ Green + HighRate + GreenxHR + '\n",
+    "            'Maturity_years + LogAmount + Callable_dummy + '\n",
+    "            'C(Year) + C(Sector_FE)',\n",
+    "    data=bs\n",
+    ").fit(\n",
+    "    cov_type='cluster',\n",
+    "    cov_kwds={'groups': bs['Issuer Name']}\n",
+    ")\n",
+    "\n",
+    "vars_m2 = ['Green', 'HighRate', 'GreenxHR', 'Maturity_years', 'LogAmount', 'Callable_dummy']\n",
+    "\n",
+    "print('=== MODELLO 2 (H2) ===')\n",
+    "print(f\"{'Variabile':<25} {'Coeff':>10} {'Std Err':>10} {'p-value':>10} {'Sig':>6}\")\n",
+    "print('-' * 63)\n",
+    "\n",
+    "for var in vars_m2:\n",
+    "    c = modello2.params[var]\n",
+    "    se = modello2.bse[var]\n",
+    "    p = modello2.pvalues[var]\n",
+    "    stars = '***' if p<0.01 else '**' if p<0.05 else '*' if p<0.10 else ''\n",
+    "    print(f'{var:<25} {c:>10.3f} {se:>10.3f} {p:>10.4f} {stars:>6}')\n",
+    "\n",
+    "print()\n",
+    "b1 = modello2.params['Green']\n",
+    "b3 = modello2.params['GreenxHR']\n",
+    "print(f'β₁ (greenium low-rate)     = {b1:+.3f} bps')\n",
+    "print(f'β₃ (variazione di regime)  = {b3:+.3f} bps')\n",
+    "print(f'β₁ + β₃ (greenium high-rate) = {b1+b3:+.3f} bps')\n",
+    "print()\n",
+    "print(f'N = {int(modello2.nobs)}   R² = {modello2.rsquared:.4f}')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 18,
+   "id": "b9d61dfa-cb15-4a7c-bd5f-0695bda5b68a",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Sottocampione rated: 1129 bond su 1441 (78.3%)\n",
+      "\n",
+      "=== MODELLO 2R (con rating) ===\n",
+      "Variabile                 Coeff    Std Err    p-value    Sig\n",
+      "----------------------------------------------------------\n",
+      "Green                     5.665      8.139     0.4864       \n",
+      "HighRate                 32.963     15.181     0.0299     **\n",
+      "GreenxHR                  2.433      9.148     0.7903       \n",
+      "RatingNum                21.624      3.755     0.0000    ***\n",
+      "\n",
+      "N = 1129   R² = 0.4195\n"
+     ]
+    }
+   ],
+   "source": [
+    "rating_map = {\n",
+    "    'AAA':1,'AA+':2,'AA':3,'AA-':4,'A+':5,'A':6,'A-':7,\n",
+    "    'BBB+':8,'BBB':9,'BBB-':10,'BB+':11,'BB':12,'BB-':13,\n",
+    "    'B+':14,'B':15,'B-':16,'CCC+':17,'CCC':18,'CCC-':19,'NR':np.nan\n",
+    "}\n",
+    "\n",
+    "bs['RatingNum'] = bs['BBG Composite'].map(rating_map)\n",
+    "\n",
+    "def extract_sp(text):\n",
+    "    if pd.isna(text): return np.nan\n",
+    "    return rating_map.get(str(text).split('/')[0].strip(), np.nan)\n",
+    "\n",
+    "mask = bs['RatingNum'].isna()\n",
+    "bs.loc[mask,'RatingNum'] = bs.loc[mask,\"INSTRUMENT Rating           S&P/ Moody's/Fitch\"].apply(extract_sp)\n",
+    "\n",
+    "mask2 = bs['RatingNum'].isna()\n",
+    "bs.loc[mask2,'RatingNum'] = bs.loc[mask2,\"ISSUER Rating                       S&P/ Moody's/Fitch\"].apply(extract_sp)\n",
+    "\n",
+    "bs_rated = bs[bs['RatingNum'].notna()].copy()\n",
+    "print(f'Sottocampione rated: {len(bs_rated)} bond su {len(bs)} ({len(bs_rated)/len(bs)*100:.1f}%)')\n",
+    "\n",
+    "modello2R = smf.ols(\n",
+    "    formula='SPREAD_MAIN ~ Green + HighRate + GreenxHR + RatingNum + '\n",
+    "            'Maturity_years + LogAmount + Callable_dummy + '\n",
+    "            'C(Year) + C(Sector_FE)',\n",
+    "    data=bs_rated\n",
+    ").fit(\n",
+    "    cov_type='cluster',\n",
+    "    cov_kwds={'groups': bs_rated['Issuer Name']}\n",
+    ")\n",
+    "\n",
+    "vars_m2r = ['Green','HighRate','GreenxHR','RatingNum']\n",
+    "print()\n",
+    "print('=== MODELLO 2R (con rating) ===')\n",
+    "print(f\"{'Variabile':<20} {'Coeff':>10} {'Std Err':>10} {'p-value':>10} {'Sig':>6}\")\n",
+    "print('-' * 58)\n",
+    "\n",
+    "for var in vars_m2r:\n",
+    "    c = modello2R.params[var]\n",
+    "    se = modello2R.bse[var]\n",
+    "    p = modello2R.pvalues[var]\n",
+    "    stars = '***' if p<0.01 else '**' if p<0.05 else '*' if p<0.10 else ''\n",
+    "    print(f'{var:<20} {c:>10.3f} {se:>10.3f} {p:>10.4f} {stars:>6}')\n",
+    "\n",
+    "print()\n",
+    "print(f'N = {int(modello2R.nobs)}   R² = {modello2R.rsquared:.4f}')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 19,
+   "id": "cd312c77-7ae5-4f35-b212-5d642180a288",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Baseline completo:        N = 1441\n",
+      "Solo fixed-rate:          N = 1347\n",
+      "Esclusi outlier >500bps:  N = 1428\n",
+      "Fixed-rate + no outlier:  N = 1335\n"
+     ]
+    }
+   ],
+   "source": [
+    "bs_fixed = bs[bs['Coupon Type'] == 'FIXED'].copy()\n",
+    "bs_noout = bs[bs['SPREAD_MAIN'] <= 500].copy()\n",
+    "bs_both  = bs[(bs['Coupon Type']=='FIXED') & (bs['SPREAD_MAIN']<=500)].copy()\n",
+    "\n",
+    "print(f'Baseline completo:        N = {len(bs)}')\n",
+    "print(f'Solo fixed-rate:          N = {len(bs_fixed)}')\n",
+    "print(f'Esclusi outlier >500bps:  N = {len(bs_noout)}')\n",
+    "print(f'Fixed-rate + no outlier:  N = {len(bs_both)}')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 20,
+   "id": "d0f76237-2a5a-46bd-ba80-c21c1fee1445",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "=== MODELLO 1 — ROBUSTNESS CHECKS ===\n",
+      "Specificazione                           N  Green coef   p-value     Sig\n",
+      "---------------------------------------------------------------------------\n",
+      "Baseline (full sample)              N= 1441  coef=  -2.243  p=0.7206  n.s.\n",
+      "Solo fixed-rate                     N= 1347  coef=  -8.372  p=0.1467  n.s.\n",
+      "Esclusi outlier >500bps             N= 1428  coef=  -2.240  p=0.6887  n.s.\n",
+      "Fixed-rate + no outlier             N= 1335  coef=  -6.487  p=0.2209  n.s.\n"
+     ]
+    }
+   ],
+   "source": [
+    "def run_model1(data, label):\n",
+    "    m = smf.ols(\n",
+    "        formula='SPREAD_MAIN ~ Green + Maturity_years + LogAmount + '\n",
+    "                'Callable_dummy + C(Year) + C(Sector_FE)',\n",
+    "        data=data\n",
+    "    ).fit(cov_type='cluster', cov_kwds={'groups': data['Issuer Name']})\n",
+    "    \n",
+    "    c = m.params['Green']\n",
+    "    p = m.pvalues['Green']\n",
+    "    se = m.bse['Green']\n",
+    "    stars = '***' if p<0.01 else '**' if p<0.05 else '*' if p<0.10 else 'n.s.'\n",
+    "    print(f'{label:<35} N={int(m.nobs):5d}  coef={c:+8.3f}  p={p:.4f}  {stars}')\n",
+    "\n",
+    "print('=== MODELLO 1 — ROBUSTNESS CHECKS ===')\n",
+    "print(f\"{'Specificazione':<35} {'N':>6}  {'Green coef':>10}  {'p-value':>8}  {'Sig':>6}\")\n",
+    "print('-' * 75)\n",
+    "run_model1(bs,       'Baseline (full sample)')\n",
+    "run_model1(bs_fixed, 'Solo fixed-rate')\n",
+    "run_model1(bs_noout, 'Esclusi outlier >500bps')\n",
+    "run_model1(bs_both,  'Fixed-rate + no outlier')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 21,
+   "id": "9027f592-ea29-4196-8ccb-3a65d1fe3857",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "=== MODELLO 2 — ROBUSTNESS CHECKS ===\n",
+      "Specificazione                      N      β₁ (Green)   β₃ (GreenxHR)   Greenium HR\n",
+      "-------------------------------------------------------------------------------------\n",
+      "Baseline                       N= 1441  β₁= -16.33(**)  β₃= +34.83(***)  HR greenium= +18.50\n",
+      "Solo fixed-rate                N= 1347  β₁= -20.00(***)  β₃= +29.93(***)  HR greenium=  +9.93\n",
+      "Esclusi outlier                N= 1428  β₁= -13.62(**)  β₃= +28.16(***)  HR greenium= +14.54\n",
+      "Fixed-rate + no outlier        N= 1335  β₁= -14.26(**)  β₃= +20.26(**)  HR greenium=  +6.00\n"
+     ]
+    }
+   ],
+   "source": [
+    "def run_model2(data, label):\n",
+    "    m = smf.ols(\n",
+    "        formula='SPREAD_MAIN ~ Green + HighRate + GreenxHR + '\n",
+    "                'Maturity_years + LogAmount + Callable_dummy + '\n",
+    "                'C(Year) + C(Sector_FE)',\n",
+    "        data=data\n",
+    "    ).fit(cov_type='cluster', cov_kwds={'groups': data['Issuer Name']})\n",
+    "    \n",
+    "    b1 = m.params['Green']\n",
+    "    b3 = m.params['GreenxHR']\n",
+    "    p1 = m.pvalues['Green']\n",
+    "    p3 = m.pvalues['GreenxHR']\n",
+    "    s1 = '***' if p1<0.01 else '**' if p1<0.05 else '*' if p1<0.10 else 'n.s.'\n",
+    "    s3 = '***' if p3<0.01 else '**' if p3<0.05 else '*' if p3<0.10 else 'n.s.'\n",
+    "    print(f'{label:<30} N={int(m.nobs):5d}  β₁={b1:+7.2f}({s1})  β₃={b3:+7.2f}({s3})  HR greenium={b1+b3:+7.2f}')\n",
+    "\n",
+    "print('=== MODELLO 2 — ROBUSTNESS CHECKS ===')\n",
+    "print(f\"{'Specificazione':<30} {'N':>6}  {'β₁ (Green)':>14}  {'β₃ (GreenxHR)':>14}  {'Greenium HR':>12}\")\n",
+    "print('-' * 85)\n",
+    "run_model2(bs,       'Baseline')\n",
+    "run_model2(bs_fixed, 'Solo fixed-rate')\n",
+    "run_model2(bs_noout, 'Esclusi outlier')\n",
+    "run_model2(bs_both,  'Fixed-rate + no outlier')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "3c31ebdc-df69-4c71-af88-4f8778516c88",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.9"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
